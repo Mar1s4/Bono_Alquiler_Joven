@@ -10,7 +10,7 @@ const PARAMETROS = {
   edadMinima: 18,
   edadMaxima: 35,
   empadronamientoMinimoMeses: 12,
-  ingresosAnualesMaximos: 25000,
+  ingresosAnualesMaximos: 27000,
   rentaMensualMaxima: 700,
   discapacidadMinimaPorcentaje: 33,
   cuantiaBase: 150,
