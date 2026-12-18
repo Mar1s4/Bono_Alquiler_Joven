@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="description" content="Sistema experto offline para comprobar el derecho al Bono Alquiler Joven del Ayuntamiento de Villaverde.">
+  <title>Asistente Bono Alquiler Joven</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --primario: #0f4c81;
+      --primario-oscuro: #09355c;
+      --fondo: #f4f7fb;
+      --superficie: #ffffff;
+      --texto: #1e293b;
+      --texto-suave: #475569;
+      --borde: #cbd5e1;
+      --verde-fondo: #ecfdf5;
+      --verde-borde: #10b981;
+      --verde-texto: #065f46;
+      --rojo-fondo: #fef2f2;
+      --rojo-borde: #ef4444;
+      --rojo-texto: #991b1b;
+      --radio: 14px;
+      --sombra: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--fondo);
+      color: var(--texto);
+      line-height: 1.5;
+      padding-bottom: 2.5rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primario), var(--primario-oscuro));
+      color: #ffffff;
+      padding: 1.25rem 1rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0.35rem 0 0;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .contenedor {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .tarjeta {
+      background: var(--superficie);
+      border-radius: var(--radio);
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--sombra);
+      border: 1px solid #e2e8f0;
+    }
+
+    .tarjeta h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+      color: var(--primario-oscuro);
+    }
+
+    .casos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .btn-caso {
+      background: #e8f1fa;
+      color: var(--primario-oscuro);
+      border: 1px solid #bfd7ef;
+      border-radius: 10px;
+      padding: 0.6rem 0.4rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-caso:hover,
+    .btn-caso:active {
+      background: #d2e4f7;
+      transform: translateY(-1px);
+    }
+
+    .campo {
+      margin-bottom: 0.9rem;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--texto);
+    }
+
+    .campo input[type="number"],
+    .campo select {
+      width: 100%;
+      padding: 0.7rem 0.75rem;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #ffffff;
+      color: var(--texto);
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primario);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .btn-principal {
+      width: 100%;
+      background: var(--primario);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.25rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-principal:hover {
+      background: var(--primario-oscuro);
+    }
+
+    .btn-secundario {
+      width: 100%;
+      background: transparent;
+      color: var(--texto-suave);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    .resultado {
+      display: none;
+      border-radius: var(--radio);
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+      border: 2px solid transparent;
+      box-shadow: var(--sombra);
+    }
+
+    .resultado.aprobado {
+      display: block;
+      background: var(--verde-fondo);
+      border-color: var(--verde-borde);
+      color: var(--verde-texto);
+    }
+
+    .resultado.denegado {
+      display: block;
+      background: var(--rojo-fondo);
+      border-color: var(--rojo-borde);
+      color: var(--rojo-texto);
+    }
+
+    .resultado h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.25rem;
+    }
+
+    .cuantia {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin: 0.35rem 0;
+    }
+
+    .traza-contenedor {
+      display: none;
+    }
+
+    .traza-contenedor.visible {
+      display: block;
+    }
+
+    .lista-traza {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .item-traza {
+      padding: 0.7rem 0.75rem;
+      border-radius: 10px;
+      margin-bottom: 0.55rem;
+      border-left: 4px solid #94a3b8;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+
+    .item-traza.cumple {
+      border-left-color: var(--verde-borde);
+      background: #f0fdf4;
+    }
+
+    .item-traza.no_cumple {
+      border-left-color: var(--rojo-borde);
+      background: #fef2f2;
+    }
+
+    .item-traza strong {
+      display: block;
+      margin-bottom: 0.15rem;
+      color: var(--texto);
+    }
+
+    .estado-offline {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+      margin-top: 0.75rem;
+    }
+
+    @media (max-width: 420px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .casos-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Asistente Bono Alquiler Joven</h1>
+    <p>Ayuntamiento de Villaverde · Sistema Experto Offline</p>
+  </header>
+
+  <main class="contenedor">
+    <section class="tarjeta" aria-label="Casos de prueba">
+      <h2>Cargar caso de ejemplo</h2>
+      <div class="casos-grid">
+        <button type="button" class="btn-caso" data-caso="lucia">Lucía (150 €)</button>
+        <button type="button" class="btn-caso" data-caso="marcos">Marcos (Denegada)</button>
+        <button type="button" class="btn-caso" data-caso="ana">Ana (200 €)</button>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-label="Formulario de evaluación">
+      <h2>Datos de la solicitud</h2>
+      <form id="formulario-bono">
+        <div class="grid-2">
+          <div class="campo">
+            <label for="edad">Edad (años)</label>
+            <input type="number" id="edad" name="edad" min="0" max="120" required placeholder="Ej. 27">
+          </div>
+          <div class="campo">
+            <label for="mesesEmpadronamiento">Empadronamiento (meses)</label>
+            <input type="number" id="mesesEmpadronamiento" name="mesesEmpadronamiento" min="0" required placeholder="Ej. 24">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label for="ingresosAnuales">Ingresos anuales (€)</label>
+            <input type="number" id="ingresosAnuales" name="ingresosAnuales" min="0" step="100" required placeholder="Ej. 18000">
+          </div>
+          <div class="campo">
+            <label for="rentaMensual">Renta mensual (€)</label>
+            <input type="number" id="rentaMensual" name="rentaMensual" min="0" step="10" required placeholder="Ej. 620">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label for="titularContrato">¿Contrato a su nombre?</label>
+            <select id="titularContrato" name="titularContrato" required>
+              <option value="si">Sí</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="esPropietario">¿Propietario/a de vivienda?</label>
+            <select id="esPropietario" name="esPropietario" required>
+              <option value="no">No</option>
+              <option value="si">Sí</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label for="hijosACargo">Hijos a cargo</label>
+            <input type="number" id="hijosACargo" name="hijosACargo" min="0" value="0" required>
+          </div>
+          <div class="campo">
+            <label for="discapacidad">Discapacidad (%)</label>
+            <input type="number" id="discapacidad" name="discapacidad" min="0" max="100" value="0" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-principal">Evaluar solicitud</button>
+        <button type="button" id="btn-limpiar" class="btn-secundario">Limpiar formulario</button>
+      </form>
+    </section>
+
+    <section id="panel-resultado" class="resultado" aria-live="polite">
+      <h2 id="titulo-resultado"></h2>
+      <div id="cuantia-resultado" class="cuantia"></div>
+      <p id="detalle-resultado"></p>
+    </section>
+
+    <section id="panel-traza" class="tarjeta traza-contenedor" aria-label="Traza del razonamiento">
+      <h2>Traza del razonamiento experto</h2>
+      <ul id="lista-traza" class="lista-traza"></ul>
+    </section>
+
+    <p class="estado-offline">
+      Todos los cálculos se realizan en tu dispositivo. Ningún dato sale de tu navegador.
+    </p>
+  </main>
+
+  <script src="./reglas.js"></script>
+  <script src="./motor.js"></script>
+  <script>
+    const CASOS_PRUEBA = {
+      lucia: {
+        edad: 27,
+        mesesEmpadronamiento: 36,
+        ingresosAnuales: 18000,
+        rentaMensual: 620,
+        titularContrato: 'si',
+        esPropietario: 'no',
+        hijosACargo: 0,
+        discapacidad: 0
+      },
+      marcos: {
+        edad: 34,
+        mesesEmpadronamiento: 8,
+        ingresosAnuales: 21000,
+        rentaMensual: 650,
+        titularContrato: 'si',
+        esPropietario: 'no',
+        hijosACargo: 0,
+        discapacidad: 0
+      },
+      ana: {
+        edad: 31,
+        mesesEmpadronamiento: 24,
+        ingresosAnuales: 22500,
+        rentaMensual: 680,
+        titularContrato: 'si',
+        esPropietario: 'no',
+        hijosACargo: 1,
+        discapacidad: 0
+      }
+    };
+
+    const formulario = document.getElementById('formulario-bono');
+    const panelResultado = document.getElementById('panel-resultado');
+    const tituloResultado = document.getElementById('titulo-resultado');
+    const cuantiaResultado = document.getElementById('cuantia-resultado');
+    const detalleResultado = document.getElementById('detalle-resultado');
+    const panelTraza = document.getElementById('panel-traza');
+    const listaTraza = document.getElementById('lista-traza');
+
+    function leerDatosFormulario() {
+      return {
+        edad: Number(document.getElementById('edad').value),
+        mesesEmpadronamiento: Number(document.getElementById('mesesEmpadronamiento').value),
+        ingresosAnuales: Number(document.getElementById('ingresosAnuales').value),
+        rentaMensual: Number(document.getElementById('rentaMensual').value),
+        titularContrato: document.getElementById('titularContrato').value === 'si',
+        esPropietario: document.getElementById('esPropietario').value === 'si',
+        hijosACargo: Number(document.getElementById('hijosACargo').value),
+        discapacidad: Number(document.getElementById('discapacidad').value)
+      };
+    }
+
+    function cargarCaso(clave) {
+      const caso = CASOS_PRUEBA[clave];
+      if (!caso) return;
+      document.getElementById('edad').value = caso.edad;
+      document.getElementById('mesesEmpadronamiento').value = caso.mesesEmpadronamiento;
+      document.getElementById('ingresosAnuales').value = caso.ingresosAnuales;
+      document.getElementById('rentaMensual').value = caso.rentaMensual;
+      document.getElementById('titularContrato').value = caso.titularContrato;
+      document.getElementById('esPropietario').value = caso.esPropietario;
+      document.getElementById('hijosACargo').value = caso.hijosACargo;
+      document.getElementById('discapacidad').value = caso.discapacidad;
+      evaluarYMostrar();
+    }
+
+    function evaluarYMostrar() {
+      const datos = leerDatosFormulario();
+      const resultado = ejecutarInferencia(datos);
+
+      panelResultado.classList.remove('aprobado', 'denegado');
+      if (resultado.tieneDerecho) {
+        panelResultado.classList.add('aprobado');
+        tituloResultado.textContent = 'Tiene derecho al Bono Alquiler Joven';
+        cuantiaResultado.textContent = `${resultado.cuantia} €/mes`;
+        detalleResultado.textContent =
+          'Cumple todos los requisitos establecidos por el Ayuntamiento de Villaverde.';
+      } else {
+        panelResultado.classList.add('denegado');
+        tituloResultado.textContent = 'Solicitud denegada';
+        cuantiaResultado.textContent = '0 €/mes';
+        detalleResultado.textContent =
+          `Motivo(s): ${resultado.motivosDenegacion.join(', ')}.`;
+      }
+
+      listaTraza.innerHTML = '';
+      for (const paso of resultado.traza) {
+        const li = document.createElement('li');
+        li.className = `item-traza ${paso.estado}`;
+        const titulo = document.createElement('strong');
+        titulo.textContent = `${paso.id} · ${paso.nombre} → ${paso.conclusion}`;
+        const texto = document.createElement('span');
+        texto.textContent = paso.motivo;
+        li.appendChild(titulo);
+        li.appendChild(texto);
+        listaTraza.appendChild(li);
+      }
+
+      panelTraza.classList.add('visible');
+      panelResultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    formulario.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      evaluarYMostrar();
+    });
+
+    document.querySelectorAll('.btn-caso').forEach((boton) => {
+      boton.addEventListener('click', () => {
+        cargarCaso(boton.dataset.caso);
+      });
+    });
+
+    document.getElementById('btn-limpiar').addEventListener('click', () => {
+      formulario.reset();
+      panelResultado.classList.remove('aprobado', 'denegado');
+      panelTraza.classList.remove('visible');
+      listaTraza.innerHTML = '';
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((error) => {
+          console.error('No se pudo registrar el Service Worker:', error);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
